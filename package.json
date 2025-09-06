@@ -18,7 +18,7 @@
     "vuetify": "^3.9.6"
   },
   "devDependencies": {
-    "@types/node": "^24.3.0",
+    "@types/node": "^24.3.1",
     "@vitejs/plugin-vue": "^6.0.1",
     "@vue/tsconfig": "^0.7.0",
     "sass": "^1.91.0",
