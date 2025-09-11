@@ -5,6 +5,10 @@
     :loading="loading"
     class="elevation-1"
   >
+    <template #item.created_at="{ item }">
+      {{ formatDate(item.created_at) }}
+    </template>
+    
     <template #no-data>
       <div class="pa-6 text-center">No hay usuarios para mostrar.</div>
     </template>
@@ -15,7 +19,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { userService } from '@/services/api'
 
-type Usuario = { id:number; nombre:string; email:string; rol:'admin'|'usuario' }
+type Usuario = { id:number; nombre:string; email:string; rol:'admin'|'usuario'; created_at:string }
 
 const props = defineProps<{ searchTerm?: string }>()
 
@@ -26,6 +30,7 @@ const headers = [
   { title: 'Nombre', value: 'nombre' },
   { title: 'Email',  value: 'email' },
   { title: 'Rol',    value: 'rol' },
+  { title: 'Fecha de Creación', value: 'created_at', sortable: true },
 ]
 
 // carga desde la API
@@ -50,6 +55,18 @@ const filtered = computed(() => {
     u.rol.toLowerCase().includes(q)
   )
 })
+
+// Función para formatear fechas
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString)
+  return date.toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
 
 // recargar si quieres al cambiar término (opcional)
 /* watch(() => props.searchTerm, () => { ... }) */

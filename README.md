@@ -32,7 +32,7 @@ Un sistema completo de gestión de usuarios desarrollado con Vue.js 3, Vuetify 3
 1. **Clonar el repositorio**
 ```bash
 git clone https://github.com/Aisaac2205/Formularios_Vue.git
-cd Formularios_Vue
+cd Formularios_Vue/Frontend
 ```
 
 2. **Instalar dependencias**
@@ -41,17 +41,24 @@ npm install
 ```
 
 3. **Configurar variables de entorno**
-Crear un archivo `.env` en la raíz del proyecto:
+Crear un archivo `.env` en la carpeta Frontend:
 ```env
 VITE_API_URL=http://127.0.0.1:8000/api
 ```
 
-4. **Ejecutar en modo desarrollo**
+4. **Asegurarse de que el Backend esté ejecutándose**
+```bash
+# En otra terminal, desde la carpeta Backend
+cd ../Backend
+php artisan serve
+```
+
+5. **Ejecutar el Frontend en modo desarrollo**
 ```bash
 npm run dev
 ```
 
-5. **Abrir en el navegador**
+6. **Abrir en el navegador**
 Navegar a `http://localhost:5173`
 
 ## 📁 Estructura del Proyecto
@@ -73,13 +80,15 @@ src/
 
 ## 🔌 Endpoints de la API
 
-El proyecto consume los siguientes endpoints:
+El proyecto consume los siguientes endpoints del Backend Laravel:
 
 - `POST /api/login` - Autenticación
+- `POST /api/register` - Registro de usuarios
 - `GET /api/usuarios/listUsers` - Listar usuarios
 - `POST /api/usuarios/addUser` - Crear usuario
-- `PUT /api/usuarios/{id}` - Actualizar usuario
-- `GET /api/usuarios/{id}` - Obtener usuario específico
+- `GET /api/usuarios/getUser/{id}` - Obtener usuario específico
+- `PUT /api/usuarios/updateUser/{id}` - Actualizar usuario
+- `DELETE /api/usuarios/deleteUser/{id}` - Eliminar usuario
 
 ## 👤 Roles y Permisos
 

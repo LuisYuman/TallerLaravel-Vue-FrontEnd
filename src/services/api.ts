@@ -22,7 +22,7 @@ export const userService = {
   getUsers: () => api.get('/usuarios/listUsers'),
   
   // Obtener un usuario por ID
-  getUser: (id: number) => api.get(`/usuarios/${id}`),
+  getUser: (id: number) => api.get(`/usuarios/getUser/${id}`),
   
   // Crear nuevo usuario
   createUser: (userData: {
@@ -30,7 +30,7 @@ export const userService = {
     email: string
     password: string
     rol: 'admin' | 'usuario'
-  }) => api.post('/usuarios', userData),
+  }) => api.post('/usuarios/addUser', userData),
   
   // Actualizar usuario
   updateUser: (id: number, userData: {
@@ -38,10 +38,46 @@ export const userService = {
     email: string
     password?: string
     rol: 'admin' | 'usuario'
-  }) => api.put(`/usuarios/${id}`, userData),
+  }) => api.put(`/usuarios/updateUser/${id}`, userData),
   
   // Eliminar usuario
-  deleteUser: (id: number) => api.delete(`/usuarios/${id}`)
+  deleteUser: (id: number) => api.delete(`/usuarios/deleteUser/${id}`)
+}
+
+// Funciones específicas para tareas
+export const tareaService = {
+  // Obtener lista de tareas
+  getTareas: () => api.get('/tareas'),
+  
+  // Obtener una tarea por ID
+  getTarea: (id: number) => api.get(`/tareas/${id}`),
+  
+  // Crear nueva tarea
+  createTarea: (tareaData: {
+    titulo: string
+    descripcion?: string
+    estado: 'pendiente' | 'en progreso' | 'completada'
+    fecha_vencimiento: string
+    user_id: number
+  }) => api.post('/tareas', tareaData),
+  
+  // Actualizar tarea
+  updateTarea: (id: number, tareaData: {
+    titulo?: string
+    descripcion?: string
+    estado?: 'pendiente' | 'en progreso' | 'completada'
+    fecha_vencimiento?: string
+    user_id?: number
+  }) => api.put(`/tareas/${id}`, tareaData),
+  
+  // Eliminar tarea
+  deleteTarea: (id: number) => api.delete(`/tareas/${id}`),
+  
+  // Obtener usuarios para el selector
+  getUsers: () => api.get('/tareas/usuarios'),
+  
+  // Descargar reporte de tareas pendientes
+  downloadPendingReport: () => api.get('/tareas/report-pendientes', { responseType: 'blob' })
 }
 
 export default api

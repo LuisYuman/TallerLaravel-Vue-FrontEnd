@@ -6,9 +6,17 @@
         <v-card class="pa-4">
           <div class="text-subtitle-1 mb-2">Acciones</div>
 
+          <!-- Navegación -->
+          <v-btn
+            block color="primary" class="mb-2"
+            @click="goToTareas"
+          >
+            Ver Tareas
+          </v-btn>
+
           <!-- Agregar usuario: habilitado solo si es admin -->
           <v-btn
-            block color="primary" class="mb-3"
+            block color="primary" variant="outlined" class="mb-3"
             :disabled="!isAdmin"
             @click="goAddUser"
           >
@@ -68,6 +76,7 @@ onMounted(() => {
 const isAdmin = computed(() => user.value?.rol === 'admin')
 
 const goAddUser = () => router.push('/usuarios/nuevo')
+const goToTareas = () => router.push('/tareas')
 
 const logout = () => {
   localStorage.removeItem('token')

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "Sistema de gestión de usuarios con Vue.js y Vuetify",
-  "author": "Isaac Flores <isaacflores2205@gmail.com>",
+  "author": "Isaac Flores <isaac.flores.dev@gmail.com>",
   "type": "module",
   "scripts": {
     "dev": "vite",

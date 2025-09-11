@@ -162,7 +162,7 @@ onMounted(async () => {
 const loadUser = async () => {
   try {
     loading.value = true
-    const { data } = await api.get(`/usuarios/${route.params.id}`)
+    const { data } = await api.get(`/usuarios/getUser/${route.params.id}`)
     formData.value = {
       id: data.id,
       nombre: data.nombre,
@@ -190,7 +190,7 @@ const submitForm = async () => {
       if (!payload.password) {
         delete payload.password
       }
-      await api.put(`/usuarios/${route.params.id}`, payload)
+      await api.put(`/usuarios/updateUser/${route.params.id}`, payload)
       successMessage.value = 'Usuario actualizado correctamente'
     } else {
       await api.post('/usuarios/addUser', payload)
