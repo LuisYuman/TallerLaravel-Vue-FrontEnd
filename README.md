@@ -43,7 +43,7 @@ Pasos
 
 Clonar el proyecto
 
-git clone https://github.com/Aisaac2205/Formularios_Vue.git
+git clone https://github.com/LuisYuman/TallerLaravel-Vue-FrontEnd.git
 cd Formularios_Vue/Frontend
 
 
