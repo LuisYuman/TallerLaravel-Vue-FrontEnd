@@ -1,145 +1,153 @@
-# 🚀 Sistema de Gestión de Usuarios - Vue.js + Vuetify
+🌐 Sistema de Administración de Usuarios - Vue 3 + Vuetify
 
-Un sistema completo de gestión de usuarios desarrollado con Vue.js 3, Vuetify 3, TypeScript y Axios.
+Aplicación Frontend desarrollada con Vue.js 3, Vuetify 3 y TypeScript para la gestión de usuarios, con integración a un backend en Laravel.
 
-## ✨ Características
+⚡ Funcionalidades principales
 
-- 🔐 **Autenticación de usuarios** con login/logout
-- 👥 **Gestión de usuarios** (crear, listar, editar)
-- 🔍 **Búsqueda y filtrado** de usuarios
-- 👑 **Control de roles** (Admin/Usuario)
-- 📱 **Diseño responsive** con Vuetify
-- 🎨 **Interfaz moderna** y fácil de usar
-- 🔒 **Seguridad** con tokens JWT
+🔑 Inicio de sesión y cierre de sesión mediante JWT
 
-## 🛠️ Tecnologías Utilizadas
+👥 Gestión de usuarios (crear, listar, editar, eliminar)
 
-- **Vue.js 3** - Framework JavaScript
-- **Vuetify 3** - Framework de componentes Material Design
-- **TypeScript** - Tipado estático
-- **Vue Router** - Enrutamiento
-- **Axios** - Cliente HTTP
-- **Vite** - Herramienta de construcción
+🔎 Búsqueda y filtros dinámicos
 
-## 🚀 Instalación y Configuración
+👑 Manejo de roles (Administrador y Usuario)
 
-### Prerrequisitos
-- Node.js (versión 16 o superior)
-- npm o yarn
+📱 Interfaz responsive basada en Material Design
 
-### Pasos de instalación
+🎨 Diseño moderno e intuitivo con Vuetify
 
-1. **Clonar el repositorio**
-```bash
+🛡️ Seguridad mediante tokens
+
+🧰 Tecnologías
+
+Vue.js 3 – Framework principal
+
+Vuetify 3 – UI con Material Design
+
+TypeScript – Tipado estático
+
+Vue Router – Sistema de rutas
+
+Axios – Cliente HTTP
+
+Vite – Herramienta de desarrollo y build
+
+⚙️ Instalación
+Requisitos previos
+
+Node.js 16 o superior
+
+npm o yarn
+
+Pasos
+
+Clonar el proyecto
+
 git clone https://github.com/Aisaac2205/Formularios_Vue.git
 cd Formularios_Vue/Frontend
-```
 
-2. **Instalar dependencias**
-```bash
+
+Instalar dependencias
+
 npm install
-```
 
-3. **Configurar variables de entorno**
-Crear un archivo `.env` en la carpeta Frontend:
-```env
+
+Configurar entorno
+Crear un archivo .env en la carpeta Frontend:
+
 VITE_API_URL=http://127.0.0.1:8000/api
-```
 
-4. **Asegurarse de que el Backend esté ejecutándose**
-```bash
-# En otra terminal, desde la carpeta Backend
+
+Ejecutar backend (Laravel)
+
 cd ../Backend
 php artisan serve
-```
 
-5. **Ejecutar el Frontend en modo desarrollo**
-```bash
+
+Levantar el frontend
+
 npm run dev
-```
 
-6. **Abrir en el navegador**
-Navegar a `http://localhost:5173`
 
-## 📁 Estructura del Proyecto
+Abrir en el navegador: http://localhost:5173
 
-```
+📂 Estructura del proyecto
 src/
-├── components/          # Componentes reutilizables
-├── views/              # Vistas principales
-│   ├── HomeView.vue    # Dashboard principal
-│   ├── LoginView.vue   # Página de login
-│   ├── UserForm.vue    # Formulario de usuarios
-│   └── UsersList.vue   # Lista de usuarios
-├── services/           # Servicios API
-│   └── api.ts         # Configuración de Axios
-├── router/             # Configuración de rutas
-├── plugins/            # Plugins de Vue
-└── assets/            # Recursos estáticos
-```
+├── assets/           # Archivos estáticos
+├── components/       # Componentes reutilizables
+├── views/            # Vistas principales
+│   ├── HomeView.vue
+│   ├── LoginView.vue
+│   ├── UserForm.vue
+│   └── UsersList.vue
+├── services/         # Lógica de consumo de API
+│   └── api.ts
+├── router/           # Definición de rutas
+└── plugins/          # Plugins adicionales
 
-## 🔌 Endpoints de la API
+🔌 Endpoints consumidos
 
-El proyecto consume los siguientes endpoints del Backend Laravel:
+POST /api/login → Autenticación
 
-- `POST /api/login` - Autenticación
-- `POST /api/register` - Registro de usuarios
-- `GET /api/usuarios/listUsers` - Listar usuarios
-- `POST /api/usuarios/addUser` - Crear usuario
-- `GET /api/usuarios/getUser/{id}` - Obtener usuario específico
-- `PUT /api/usuarios/updateUser/{id}` - Actualizar usuario
-- `DELETE /api/usuarios/deleteUser/{id}` - Eliminar usuario
+POST /api/register → Registro de usuarios
 
-## 👤 Roles y Permisos
+GET /api/usuarios/listUsers → Listar usuarios
 
-- **Administrador**: Puede crear, editar y gestionar todos los usuarios
-- **Usuario**: Solo puede ver la lista de usuarios
+POST /api/usuarios/addUser → Crear usuario
 
-## 🎯 Funcionalidades
+GET /api/usuarios/getUser/{id} → Ver usuario
 
-### Para Administradores
-- ✅ Crear nuevos usuarios
-- ✅ Ver lista completa de usuarios
-- ✅ Buscar usuarios por nombre, email o rol
-- ✅ Editar información de usuarios
-- ✅ Gestionar roles de usuarios
+PUT /api/usuarios/updateUser/{id} → Actualizar usuario
 
-### Para Usuarios
-- ✅ Ver lista de usuarios
-- ✅ Buscar usuarios
-- ✅ Cerrar sesión
+DELETE /api/usuarios/deleteUser/{id} → Eliminar usuario
 
-## 🚀 Scripts Disponibles
+👤 Roles disponibles
 
-```bash
-# Desarrollo
+Administrador → puede crear, editar, buscar y gestionar usuarios
+
+Usuario → solo puede consultar y buscar en la lista
+
+🎯 Funcionalidades por rol
+
+🔹 Admin
+
+Alta de usuarios
+
+Edición de datos
+
+Búsqueda avanzada
+
+Gestión de roles
+
+Listado completo
+
+🔹 Usuario
+
+Visualización de lista
+
+Búsqueda básica
+
+Logout
+
+📜 Scripts
+# Entorno de desarrollo
 npm run dev
 
-# Construcción para producción
+# Build de producción
 npm run build
 
-# Vista previa de la construcción
+# Vista previa del build
 npm run preview
-```
 
-## 🤝 Contribuir
+📖 Contribución
 
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abre un Pull Request
+Haz un fork del repositorio
 
-## 📝 Licencia
+Crea tu rama (git checkout -b feature/NuevaFuncionalidad)
 
-Este proyecto está bajo la Licencia MIT. Ver el archivo `LICENSE` para más detalles.
+Realiza tus cambios y haz commit (git commit -m "Agrega nueva funcionalidad")
 
-## 👨‍💻 Autor
+Haz push a tu rama (git push origin feature/NuevaFuncionalidad)
 
-**Isaac Flores**
-- GitHub: [@Aisaac2205](https://github.com/Aisaac2205)
-- Email: isaac.flores.dev@gmail.com
+Abre un Pull Request
 
-
-
----
