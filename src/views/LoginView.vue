@@ -26,10 +26,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import api from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
 const route = useRoute()
+const auth = useAuthStore()
 
 const email = ref('')
 const password = ref('')
@@ -38,36 +39,29 @@ const valid = ref(false)
 const errorMsg = ref('')
 
 const rules = {
-    required: (v: string) => !!v || 'Requerido',
-    email: (v: string) => /.+@.+\..+/.test(v) || 'Email inválido',
-    min6: (v: string) => (v?.length ?? 0) >= 6 || 'Mínimo 6 caracteres',
+  required: (v: string) => !!v || 'Requerido',
+  email: (v: string) => /.+@.+\..+/.test(v) || 'Email inválido',
+  min6: (v: string) => (v?.length ?? 0) >= 6 || 'Mínimo 6 caracteres',
 }
 
 const onSubmit = async () => {
-    errorMsg.value = ''
-    loading.value = true
-    try {
-        // Llamada a tu endpoint
-        const { data } = await api.post('/login', {
-            email: email.value,
-            password: password.value,
-        })
-
-        // Guardar token y usuario
-        localStorage.setItem('token', data.token)
-        localStorage.setItem('user', JSON.stringify(data.usuario))
-
-        // Redirigir (a lo que tengas, por ejemplo /usuarios)
-        const redirect = (route.query.redirect as string) || '/usuarios'
-        router.push(redirect)
-    } catch (e: any) {
-        // Mensaje claro desde backend o genérico
-        errorMsg.value = e?.response?.data?.message
-            || e?.response?.data?.errors?.email?.[0]
-            || 'No se pudo iniciar sesión. Verifica tus credenciales.'
-    } finally {
-        loading.value = false
-    }
+  errorMsg.value = ''
+  loading.value = true
+  try {
+    await auth.login(email.value, password.value)
+    const redirect = (route.query.redirect as string) || '/usuarios'
+    router.push(redirect)
+  } catch (e: any) {
+    // Posibles mensajes: credenciales inválidas, 419, etc.
+    errorMsg.value =
+      e?.response?.data?.message ||
+      e?.response?.data?.errors?.email?.[0] ||
+      (e?.response?.status === 419
+        ? 'Sesión/CSRF inválido. Refresca la página e intenta de nuevo.'
+        : 'No se pudo iniciar sesión.')
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 

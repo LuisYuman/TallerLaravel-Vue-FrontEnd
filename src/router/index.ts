@@ -1,4 +1,5 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, RouteLocationNormalized } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -16,10 +17,36 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
-  const token = localStorage.getItem('token')
-  if (to.meta.requiresAuth && !token) return { name: 'login', query: { redirect: to.fullPath } }
-  if (to.name === 'login' && token) return { name: 'usuarios' }
+let hydrating: Promise<void> | null = null
+
+async function ensureHydrated(auth: ReturnType<typeof useAuthStore>) {
+  if (auth.initialized) return
+  // Evitar disparos múltiples simultáneos
+  if (!hydrating) {
+    hydrating = auth.hydrate().finally(() => { hydrating = null })
+  }
+  await hydrating
+}
+
+router.beforeEach(async (to: RouteLocationNormalized) => {
+  const auth = useAuthStore()
+
+  // Asegura que intentamos cargar la sesión una sola vez
+  await ensureHydrated(auth)
+
+  // Si la ruta es protegida y no hay sesión -> redirige a login
+  if (to.meta.requiresAuth && !auth.isAuthenticated) {
+    return {
+      name: 'login',
+      query: { redirect: to.fullPath },
+    }
+  }
+
+  // Si ya está autenticado y va a /login -> redirige al destino o default
+  if (to.name === 'login' && auth.isAuthenticated) {
+    return { name: 'usuarios' }
+  }
+
   return true
 })
 

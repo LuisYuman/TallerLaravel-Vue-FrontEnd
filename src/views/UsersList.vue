@@ -37,7 +37,7 @@ const headers = [
 const fetchUsers = async () => {
   loading.value = true
   try {
-    const { data } = await userService.getUsers()
+    const { data } = await userService.list()
     items.value = data
   } finally {
     loading.value = false

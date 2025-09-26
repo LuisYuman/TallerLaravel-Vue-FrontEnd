@@ -170,11 +170,17 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import TareasList from '@/components/TareasList.vue'
 import { tareaService } from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
 
-type User = { id:number; nombre:string; email:string; rol:'admin'|'usuario' }
 type Usuario = { id:number; nombre:string; email:string }
 
 const router = useRouter()
+const auth = useAuthStore()
+
+// Usuario autenticado (viene del store, ya no de localStorage)
+const user = computed(() => auth.user)
+
+// UI / estado formulario
 const search = ref('')
 const showForm = ref(false)
 const loading = ref(false)
@@ -185,7 +191,6 @@ const successMessage = ref('')
 const isEdit = ref(false)
 const editingId = ref<number | null>(null)
 
-const user = ref<User | null>(null)
 const usuarios = ref<Usuario[]>([])
 
 const formData = ref({
@@ -202,16 +207,12 @@ const estados = [
   { title: 'Completada', value: 'completada' }
 ]
 
-// Reglas de validación
+// Reglas validación
 const tituloRules = [
   (v: string) => !!v || 'El título es requerido',
   (v: string) => v.length >= 3 || 'El título debe tener al menos 3 caracteres'
 ]
-
-const estadoRules = [
-  (v: string) => !!v || 'El estado es requerido'
-]
-
+const estadoRules = [(v: string) => !!v || 'El estado es requerido']
 const fechaRules = [
   (v: string) => !!v || 'La fecha de vencimiento es requerida',
   (v: string) => {
@@ -219,20 +220,16 @@ const fechaRules = [
     return v >= today || 'La fecha debe ser hoy o posterior'
   }
 ]
-
-const usuarioRules = [
-  (v: number) => !!v || 'Debe seleccionar un usuario'
-]
+const usuarioRules = [(v: number) => !!v || 'Debe seleccionar un usuario']
 
 onMounted(async () => {
-  const raw = localStorage.getItem('user')
-  user.value = raw ? JSON.parse(raw) as User : null
-  
   await loadUsuarios()
 })
 
 const loadUsuarios = async () => {
   try {
+    // Si tu servicio quedó como usersForSelect cambiar aquí:
+    // const { data } = await tareaService.usersForSelect()
     const { data } = await tareaService.getUsers()
     usuarios.value = data
   } catch (error) {
@@ -242,12 +239,11 @@ const loadUsuarios = async () => {
 
 const submitForm = async () => {
   if (!valid.value) return
-  
   try {
     loading.value = true
     errorMessage.value = ''
     successMessage.value = ''
-    
+
     if (isEdit.value && editingId.value) {
       await tareaService.updateTarea(editingId.value, formData.value)
       successMessage.value = 'Tarea actualizada correctamente'
@@ -255,15 +251,9 @@ const submitForm = async () => {
       await tareaService.createTarea(formData.value as any)
       successMessage.value = 'Tarea creada correctamente'
     }
-    
-    // Limpiar formulario
+
     resetForm()
-    
-    // Ocultar formulario después de un breve delay
-    setTimeout(() => {
-      showForm.value = false
-    }, 1500)
-    
+    setTimeout(() => { showForm.value = false }, 1200)
   } catch (error: any) {
     errorMessage.value = 'Error: ' + (error.response?.data?.message || error.message)
   } finally {
@@ -285,13 +275,12 @@ const editTarea = (tarea: any) => {
 }
 
 const deleteTarea = async (id: number) => {
-  if (confirm('¿Estás seguro de que quieres eliminar esta tarea?')) {
-    try {
-      await tareaService.deleteTarea(id)
-      successMessage.value = 'Tarea eliminada correctamente'
-    } catch (error: any) {
-      errorMessage.value = 'Error: ' + (error.response?.data?.message || error.message)
-    }
+  if (!confirm('¿Estás seguro de que quieres eliminar esta tarea?')) return
+  try {
+    await tareaService.deleteTarea(id)
+    successMessage.value = 'Tarea eliminada correctamente'
+  } catch (error: any) {
+    errorMessage.value = 'Error: ' + (error.response?.data?.message || error.message)
   }
 }
 
@@ -318,33 +307,23 @@ const downloadReport = async () => {
   try {
     downloading.value = true
     const response = await tareaService.downloadPendingReport()
-    
-    // Crear blob y descargar
-    const blob = new Blob([response.data], { 
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+    const blob = new Blob([response.data], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     })
-    
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    
-    // Obtener el nombre del archivo del header Content-Disposition
-    const contentDisposition = response.headers['content-disposition']
+    const cd = response.headers['content-disposition']
     let filename = 'tareas_pendientes.xlsx'
-    
-    if (contentDisposition) {
-      const filenameMatch = contentDisposition.match(/filename="(.+)"/)
-      if (filenameMatch) {
-        filename = filenameMatch[1]
-      }
+    if (cd) {
+      const match = cd.match(/filename=\"(.+)\"/)
+      if (match) filename = match[1]
     }
-    
     link.download = filename
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
     window.URL.revokeObjectURL(url)
-    
     successMessage.value = 'Reporte descargado correctamente'
   } catch (error: any) {
     errorMessage.value = 'Error al descargar el reporte: ' + (error.response?.data?.message || error.message)
@@ -353,9 +332,8 @@ const downloadReport = async () => {
   }
 }
 
-const logout = () => {
-  localStorage.removeItem('token')
-  localStorage.removeItem('user')
+const logout = async () => {
+  await auth.logout()
   router.push('/login')
 }
 </script>

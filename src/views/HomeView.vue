@@ -58,29 +58,23 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import UsersList from '@/views/UsersList.vue'
+import { useAuthStore } from '@/stores/auth'
 
-type User = { id:number; nombre:string; email:string; rol:'admin'|'usuario' }
-
+const auth = useAuthStore()
 const router = useRouter()
 const search = ref('')
 
-const user = ref<User | null>(null)
-onMounted(() => {
-  const raw = localStorage.getItem('user')
-  user.value = raw ? JSON.parse(raw) as User : null
-})
-
-const isAdmin = computed(() => user.value?.rol === 'admin')
+const user = computed(() => auth.user)
+const isAdmin = computed(() => auth.user?.rol === 'admin')
 
 const goAddUser = () => router.push('/usuarios/nuevo')
 const goToTareas = () => router.push('/tareas')
 
-const logout = () => {
-  localStorage.removeItem('token')
-  localStorage.removeItem('user')
-  router.push('/login')
+const logout = async () => {
+  await auth.logout()
+  router.push({ name: 'login' })
 }
 </script>

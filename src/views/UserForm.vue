@@ -6,7 +6,7 @@
           <v-card-title class="text-h5 text-center pa-4">
             {{ isEdit ? 'Editar Usuario' : 'Agregar Usuario' }}
           </v-card-title>
-          
+
           <v-card-text>
             <v-form ref="form" v-model="valid" @submit.prevent="submitForm">
               <v-text-field
@@ -16,7 +16,6 @@
                 required
                 class="mb-3"
               />
-              
               <v-text-field
                 v-model="formData.email"
                 label="Correo electrónico"
@@ -25,7 +24,6 @@
                 required
                 class="mb-3"
               />
-              
               <v-text-field
                 v-model="formData.password"
                 label="Contraseña"
@@ -34,7 +32,6 @@
                 :required="!isEdit"
                 class="mb-3"
               />
-              
               <v-select
                 v-model="formData.rol"
                 label="Rol"
@@ -43,7 +40,7 @@
                 required
                 class="mb-3"
               />
-              
+
               <v-alert
                 v-if="errorMessage"
                 type="error"
@@ -53,7 +50,7 @@
               >
                 {{ errorMessage }}
               </v-alert>
-              
+
               <v-alert
                 v-if="successMessage"
                 type="success"
@@ -65,22 +62,13 @@
               </v-alert>
             </v-form>
           </v-card-text>
-          
+
           <v-card-actions class="pa-4">
             <v-spacer />
-            <v-btn
-              color="grey"
-              variant="text"
-              @click="goBack"
-            >
+            <v-btn color="grey" variant="text" @click="goBack">
               Cancelar
             </v-btn>
-            <v-btn
-              color="primary"
-              :loading="loading"
-              :disabled="!valid"
-              @click="submitForm"
-            >
+            <v-btn color="primary" :loading="loading" :disabled="!valid" @click="submitForm">
               {{ isEdit ? 'Actualizar' : 'Crear' }} Usuario
             </v-btn>
           </v-card-actions>
@@ -93,126 +81,102 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import api from '@/services/api'
+import { userService } from '@/services/api'
 
-type User = {
+type Rol = 'admin' | 'usuario'
+type FormData = {
   id?: number
   nombre: string
   email: string
   password?: string
-  rol: 'admin' | 'usuario'
+  rol: Rol
 }
 
 const router = useRouter()
 const route = useRoute()
 
-const form = ref()
-const valid = ref(false)
 const loading = ref(false)
+const valid = ref(false)
+const form = ref<any>(null)
+
+const roles: Rol[] = ['admin', 'usuario']
+const formData = ref<FormData>({ nombre: '', email: '', password: '', rol: 'usuario' })
 const errorMessage = ref('')
 const successMessage = ref('')
 
-const formData = ref<User>({
-  nombre: '',
-  email: '',
-  password: '',
-  rol: 'usuario'
-})
-
-const roles = [
-  { title: 'Usuario', value: 'usuario' },
-  { title: 'Administrador', value: 'admin' }
-]
-
 const isEdit = computed(() => !!route.params.id)
 
-// Reglas de validación
 const nombreRules = [
-  (v: string) => !!v || 'El nombre es requerido',
-  (v: string) => v.length >= 2 || 'El nombre debe tener al menos 2 caracteres'
+  (v: string) => !!v || 'El nombre es obligatorio',
+  (v: string) => (v && v.length <= 150) || 'Máximo 150 caracteres',
 ]
-
 const emailRules = [
-  (v: string) => !!v || 'El email es requerido',
-  (v: string) => /.+@.+\..+/.test(v) || 'El email debe ser válido'
+  (v: string) => !!v || 'El correo es obligatorio',
+  (v: string) => /.+@.+\..+/.test(v) || 'Correo inválido',
 ]
-
 const passwordRules = [
-  (v: string) => {
-    if (isEdit.value) return true // No requerido en edición
-    return !!v || 'La contraseña es requerida'
-  },
-  (v: string) => {
-    if (isEdit.value) return true
-    return v.length >= 6 || 'La contraseña debe tener al menos 6 caracteres'
-  }
+  (v: string) => (isEdit.value ? true : !!v) || 'La contraseña es obligatoria',
+  (v: string) => (isEdit.value && !v) || (v && v.length >= 6) || 'Mínimo 6 caracteres',
 ]
-
 const rolRules = [
-  (v: string) => !!v || 'El rol es requerido'
+  (v: Rol) => !!v || 'El rol es obligatorio',
+  (v: Rol) => roles.includes(v) || 'Rol inválido',
 ]
 
-// Cargar datos del usuario si estamos editando
-onMounted(async () => {
-  if (isEdit.value) {
-    await loadUser()
-  }
+onMounted(() => {
+  if (isEdit.value) loadUser()
 })
 
 const loadUser = async () => {
   try {
     loading.value = true
-    const { data } = await api.get(`/usuarios/getUser/${route.params.id}`)
+    const res = await userService.get(Number(route.params.id))
+    // Tu API de show responde { data: usuario, status: true }
+    const u = (res.data?.data ?? res.data) as any
     formData.value = {
-      id: data.id,
-      nombre: data.nombre,
-      email: data.email,
-      rol: data.rol
+      id: u.id,
+      nombre: u.nombre,
+      email: u.email,
+      rol: u.rol as Rol,
     }
   } catch (error: any) {
-    errorMessage.value = 'Error al cargar el usuario: ' + (error.response?.data?.message || error.message)
+    errorMessage.value =
+      'Error al cargar el usuario: ' + (error.response?.data?.message || error.message)
   } finally {
     loading.value = false
   }
 }
 
 const submitForm = async () => {
-  if (!valid.value) return
-  
+  const validation = await form.value?.validate?.()
+  if (validation && validation.valid === false) return
+
   try {
     loading.value = true
     errorMessage.value = ''
     successMessage.value = ''
-    
-    const payload = { ...formData.value }
+
+    const payload: any = {
+      nombre: formData.value.nombre,
+      email: formData.value.email,
+      rol: formData.value.rol,
+    }
+    // En creación es obligatoria; en edición solo si la cambian
+    if (!isEdit.value || formData.value.password) {
+      payload.password = formData.value.password
+    }
+
     if (isEdit.value) {
-      // En edición, no enviar password vacío
-      if (!payload.password) {
-        delete payload.password
-      }
-      await api.put(`/usuarios/updateUser/${route.params.id}`, payload)
+      await userService.update(Number(route.params.id), payload)
       successMessage.value = 'Usuario actualizado correctamente'
     } else {
-      await api.post('/usuarios/addUser', payload)
+      await userService.create(payload)
       successMessage.value = 'Usuario creado correctamente'
+      formData.value = { nombre: '', email: '', password: '', rol: 'usuario' }
+      form.value?.resetValidation?.()
     }
-    
-    // Limpiar formulario después de crear
-    if (!isEdit.value) {
-      formData.value = {
-        nombre: '',
-        email: '',
-        password: '',
-        rol: 'usuario'
-      }
-      form.value?.reset()
-    }
-    
-    // Redirigir después de un breve delay
-    setTimeout(() => {
-      router.push('/')
-    }, 1500)
-    
+
+    setTimeout(() => router.push('/usuarios'), 900)
   } catch (error: any) {
     errorMessage.value = 'Error: ' + (error.response?.data?.message || error.message)
   } finally {
@@ -220,7 +184,5 @@ const submitForm = async () => {
   }
 }
 
-const goBack = () => {
-  router.push('/')
-}
+const goBack = () => router.push('/usuarios')
 </script>
